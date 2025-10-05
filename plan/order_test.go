@@ -59,5 +59,16 @@ func TestCreateOrder(t *testing.T) {
 		if err == nil {
 			t.Error("failed to detect cyclic dependency")
 		}
+
+		_, err = OrderElements(
+			Simple("A", "C"),
+			Simple("C", "B"),
+			Simple("B", "D"),
+			Simple("D", "A"),
+		)
+
+		if err == nil {
+			t.Error("failed to detect cyclic dependency")
+		}
 	})
 }

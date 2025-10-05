@@ -89,6 +89,8 @@ func OrderElements(ele ...Element) ([]Element, error) {
 		d, dok := dependencies[start]
 		if dok {
 			for sd := range d {
+				// the seen branched is copied, so multiple uses of the same subtree without being
+				// cyclical are allowed, which in some cases might be imperative
 				if isCyclic(sd, copyMap(seen)) {
 					return true
 				}
