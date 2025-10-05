@@ -66,16 +66,30 @@ func OrderElements(ele ...Element) ([]Element, error) {
 		dependencies[e.Name()] = de
 	}
 
-	var isCyclic func(string, string) bool
-	isCyclic = func(start string, check string) bool {
+	copyMap := func(s map[string]bool) map[string]bool {
+		m := map[string]bool{}
+		for k, v := range s {
+			m[k] = v
+		}
+		return m
+	}
+
+	var isCyclic func(string, map[string]bool) bool
+	isCyclic = func(start string, seen map[string]bool) bool {
+		if seen == nil {
+			seen = map[string]bool{}
+		}
+
+		if _, sok := seen[start]; sok {
+			return true // already seen
+		}
+
+		seen[start] = true
+
 		d, dok := dependencies[start]
 		if dok {
 			for sd := range d {
-				if sd == check { // if a dependency is self-referential
-					return true
-				}
-
-				if isCyclic(sd, check) { // if a dependency down the tree is self-referential
+				if isCyclic(sd, copyMap(seen)) {
 					return true
 				}
 			}
@@ -86,7 +100,7 @@ func OrderElements(ele ...Element) ([]Element, error) {
 
 	// check element definitions
 	for _, e := range ele {
-		if isCyclic(e.Name(), e.Name()) {
+		if isCyclic(e.Name(), nil) {
 			return nil, errors.New(fmt.Sprintf("cyclic element detected for element '%s'", e.Name()))
 		}
 	}
