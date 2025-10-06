@@ -22,7 +22,7 @@ func (e *Element) DependsOn() []string {
     return e.dependsOn
 }
 
-o := CreateOrder(
+o := OrderElements(
     &Element{name: "A", dependsOn: ["B"]},
     &Element{name: "B", dependsOn: ["C"]},
     &Element{name: "C", dependsOn: ["D"]},
